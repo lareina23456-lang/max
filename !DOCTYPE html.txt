@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animación de Gatitos y Corazones - Feliz Cumpleaños Te Amo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #c3aed6 0%, #a493f2 50%, #d5b3ff 100%);
+            font-family: Arial, sans-serif;
+            height: 100vh;
+        }
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        .kitten {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8vh;
+            z-index: 5;
+            animation: float 3s ease-in-out infinite;
+        }
+        .kitten.left {
+            left: 5vw;
+        }
+        .kitten.right {
+            right: 5vw;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            50% { transform: translateY(-50%) translateX(5px); }
+        }
+        .heart {
+            position: absolute;
+            z-index: 1;
+            pointer-events: none;
+            font-size: 1.8vh; /* Ajustado para compensar el espaciado más compacto */
+            color: #ff1744;
+            text-shadow: 0 0 5px rgba(255, 23, 68, 0.5);
+            line-height: 1; /* Asegura alineación precisa */
+        }
+        /* Estilo para el gran corazón */
+        .big-heart {
+            position: absolute;
+            left: 45vw;
+            top: 75vh;
+            font-size: 15vh;
+            color: #e91e63;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(233, 30, 99, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+
+    <script>
+        const container = document.getElementById('container');
+
+        // Crear gatitos usando emoji
+        const leftKitten = document.createElement('div');
+        leftKitten.className = 'kitten left';
+        leftKitten.innerHTML = '😻';
+        container.appendChild(leftKitten);
+
+        const rightKitten = document.createElement('div');
+        rightKitten.className = 'kitten right';
+        rightKitten.innerHTML = '😻';
+        container.appendChild(rightKitten);
+
+        // Definir el "font" bitmap 5x5 mejorado para mayúsculas (más claro y legible)
+        // Usamos mayúsculas para consistencia y mejor legibilidad
+        const font = {
+            // FELIZ CUMPLEAÑOS
+            'F': [
+                '#####',
+                '#    ',
+                '###  ',
+                '#    ',
+                '#    '
+            ],
+            'E': [
+                '#####',
+                '#    ',
+                '#### ',
+                '#    ',
+                '#####'
+            ],
+            'L': [
+                '#    ',
+                '#    ',
+                '#    ',
+                '#    ',
+                '#####'
+            ],
+            'I': [
+                '#####',
+                '  #  ',
+                '  #  ',
+                '  #  ',
+                '#####'
+            ],
+            'Z': [
+                '#####',
+                '   # ',
+                ' ### ',
+                '#    ',
+                '#####'
+            ],
+            'C': [
+                ' ####',
+                '#    ',
+                '#    ',
+                '#    ',
+                ' ####'
+            ],
+            'U': [
+                '#    ',
+                '#    ',
+                '#    ',
+                '#   #',
+                ' ####'
+            ],
+            'M': [
+                '#   #',
+                '## ##',
+                '# # #',
+                '#   #',
+                '#   #'
+            ],
+            'P': [
+                '#### ',
+                '#   #',
+                '#### ',
+                '#    ',
+                '#    '
+            ],
+            'A': [
+                ' # # ',
+                '# #  ',
+                '#####',
+                '# #  ',
+                '# #  '
+            ],
+            'Ñ': [  // Mejora para Ñ (N con tilde aproximada en bitmap)
+                '#   #',
+                '##  #',
+                '# # #',
+                '#   #',
+                '#   #'
+            ],
+            'O': [
+                ' ####',
+                '#    ',
+                '#    ',
+                '#    ',
+                ' ####'
+            ],
+            'S': [
+                ' ####',
+                '#    ',
+                ' ####',
+                '    #',
+                '#### '
+            ],
+            // TE AMO
+            'T': [
+                '#####',
+                '  #  ',
+                '  #  ',
+                '  #  ',
+                '  #  '
+            ]
+        };
+
+        // Función para generar posiciones para un texto dado, centrado
+        function generateTextPositions(text, baseY) {
+            let currentX = 0; // Calcular ancho total primero
+            const positions = [];
+            const unitX = 1.2; // Reducido para que quepa todo en la pantalla (más compacto pero legible)
+            const unitY = 2.5; // Mantenido para separación vertical
+
+            // Calcular ancho total (en unidades de píxel): 5 por letra (ancho bitmap) + 3 por espacio
+            let totalWidth = 0;
+            text.split('').forEach(char => {
+                if (char === ' ') {
+                    totalWidth += 3; // Ancho compacto del espacio
+                    return;
+                }
+                if (font[char]) {
+                    totalWidth += 5; // Ancho base del bitmap (sin margen extra)
+                }
+            });
+
+            // StartX centrado (convertir a vw): ahora totalWidth*unitX ≈95-100vw para caber
+            const startX = (100 - (totalWidth * unitX)) / 2;
+
+            // Ahora generar posiciones
+            currentX = startX;
+            text.split('').forEach(char => {
+                if (char === ' ') {
+                    currentX += 3 * unitX; // Ancho del espacio en vw
+                    return;
+                }
+                if (!font[char]) return;
+
+                const lines = font[char];
+                for (let row = 0; row < 5; row++) {
+                    for (let col = 0; col < 5; col++) {
+                        if (lines[row][col] === '#') {
+                            positions.push({
+                                x: currentX + col * unitX,
+                                y: baseY + row * unitY
+                            });
+                        }
+                    }
+                }
+                currentX += 5 * unitX; // Ancho de letra (compacto, sin espacio extra entre letras para maximizar legibilidad)
+            });
+
+            return positions;
+        }
+
+        // Generar posiciones para "FELIZ CUMPLEAÑOS" (línea superior, centrada)
+        const felizText = "FELIZ CUMPLEAÑOS"; // Mayúsculas para legibilidad
+        const baseY1 = 25; // vh base para la primera línea (ajustado para más espacio)
+        const felizPositions = generateTextPositions(felizText, baseY1);
+
+        // Generar posiciones para "TE AMO" (línea inferior, centrada)
+        const teAmoText = "TE AMO"; // Mayúsculas para consistencia
+        const baseY2 = 50; // vh base para la segunda línea (bajado un poco para equilibrio)
+        const teAmoPositions = generateTextPositions(teAmoText, baseY2);
+
+        // Combinar todas las posiciones (primero FELIZ CUMPLEAÑOS, luego TE AMO)
+        const allTextPositions = [...felizPositions, ...teAmoPositions];
+
+        // Número total de corazones
+        const numHearts = allTextPositions.length;
+        let heartIndex = 0;
+        const hearts = [];
+
+        // Función para lanzar una ráfaga de corazones
+        function launchBurst(fromLeft, num = Math.floor(Math.random() * 3) + 2) { // 2-4 corazones por ráfaga
+            for (let i = 0; i < num; i++) {
+                if (heartIndex >= numHearts) return;
+
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '♥';
+
+                // Posición inicial (mitad de la pantalla desde el lado)
+                const startX = fromLeft ? 8 : 88; // vw
+                const startY = 10 + Math.random() * 70; // vh aleatorio en toda la pantalla para cubrir ambas líneas
+                heart.style.left = `${startX}vw`;
+                heart.style.top = `${startY}vh`;
+
+                container.appendChild(heart);
+
+                // Posición final asignada
+                const finalPos = allTextPositions[heartIndex];
+                heart.dataset.finalX = `${finalPos.x}vw`;
+                heart.dataset.finalY = `${finalPos.y}vh`;
+
+                // Animación: vuela hacia el centro (posición final) con fade-in
+                const duration = 1800 + Math.random() * 800; // 1.8-2.6 segundos
+                const anim = heart.animate([
+                    {
+                        left: `${startX}vw`,
+                        top: `${startY}vh`,
+                        opacity: 0,
+                        transform: 'scale(0.5)'
+                    },
+                    {
+                        left: `${finalPos.x}vw`,
+                        top: `${finalPos.y}vh`,
+                        opacity: 1,
+                        transform: 'scale(1)'
+                    }
+                ], {
+                    duration: duration,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' // Suave hacia el centro
+                });
+
+                // Al final de la animación, fijar la posición para que no se borre
+                anim.onfinish = () => {
+                    heart.style.left = `${finalPos.x}vw`;
+                    heart.style.top = `${finalPos.y}vh`;
+                    heart.style.opacity = '1';
+                    heart.style.transform = 'scale(1)';
+                };
+
+                hearts.push(heart);
+                heartIndex++;
+            }
+        }
+
+        // Lanzar ráfagas alternando lados cada 400ms
+        let fromLeft = true;
+        const burstInterval = setInterval(() => {
+            launchBurst(fromLeft);
+            fromLeft = !fromLeft;
+
+            if (heartIndex >= numHearts) {
+                clearInterval(burstInterval);
+                // Después de 1 segundo, mostrar el gran corazón romántico
+                setTimeout(() => {
+                    const bigHeart = document.createElement('div');
+                    bigHeart.className = 'big-heart';
+                    bigHeart.innerHTML = '💖';
+                    container.appendChild(bigHeart);
+
+                    // Animación de aparición del gran corazón
+                    bigHeart.animate([
+                        { transform: 'scale(0) rotate(0deg)', opacity: 0 },
+                        { transform: 'scale(1.2) rotate(5deg)', opacity: 1 },
+                        { transform: 'scale(1) rotate(0deg)', opacity: 1 }
+                    ], {
+                        duration: 1500,
+                        easing: 'ease-out'
+                    });
+                }, 1500);
+            }
+        }, 400);
+
+        // Auto-inicio de la animación
+        launchBurst(true); // Primera ráfaga para empezar
+    </script>
+</body>
+</html>
